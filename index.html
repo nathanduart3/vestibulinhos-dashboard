@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vestibulinho ETEC (2017–2026) — Dashboard Analítico</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .title-block p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Navigation pills */
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .nav-pill {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Sticky Filter Bar */
+    .filter-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin-bottom: 5px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .segmented {
+      display: inline-flex;
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .segmented button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: var(--font);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .filter-status {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .kpi-card.kpi-valid .kpi-value { color: var(--ok); }
+    .kpi-card.kpi-annulled .kpi-value { color: var(--danger); }
+    .kpi-card.kpi-illegible .kpi-value { color: var(--warn); }
+
+    /* Sections / Panels */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .grid-2 .panel { margin-bottom: 0; }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .panel-header p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .callout {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+    }
+
+    /* SVG Charts */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      position: relative;
+    }
+    svg text {
+      font-family: var(--font);
+      fill: var(--text);
+    }
+    .svg-muted {
+      fill: var(--text-subtle) !important;
+    }
+    .svg-grid {
+      stroke: var(--border);
+      stroke-dasharray: 3 3;
+    }
+    .bar-interactive {
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .bar-interactive:hover {
+      opacity: 0.84;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      font-variant-numeric: tabular-nums;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+      white-space: nowrap;
+    }
+    thead th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th.sortable:hover {
+      color: var(--accent);
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-alt); }
+    .num { text-align: right; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .year-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .year-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-alt);
+      color: var(--text-subtle);
+      border: 1px solid var(--border);
+    }
+    .year-dot.hit {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Report cards */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .subcard {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .subcard h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+    .subcard ul, .subcard ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .subcard li { margin-bottom: 6px; }
+
+    details.raw-report {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      padding: 10px 14px;
+    }
+    details.raw-report summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--accent);
+    }
+    details.raw-report pre {
+      margin: 12px 0 0;
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      max-width: 280px;
+      display: none;
+    }
+    [data-theme="dark"] .tooltip {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>Vestibulinho ETEC (2017–2026) — Dashboard Analítico</h1>
+        <p>Base consolidada de 8 edições (1º semestre de 2017–2020 e 2023–2026; 2021 e 2022 ausentes; prova de 2023 com 40 questões)</p>
+      </div>
+      <div class="top-actions">
+        <button id="btn-theme" class="btn" type="button" aria-label="Alternar tema claro e escuro">
+          Tema: Claro
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-pills" aria-label="Navegação entre seções">
+      <a class="nav-pill" href="#visao-geral">1. Visão Geral</a>
+      <a class="nav-pill" href="#sec-materias">2. Matérias</a>
+      <a class="nav-pill" href="#sec-assuntos">3. Assuntos</a>
+      <a class="nav-pill" href="#sec-anos">4. Por Ano</a>
+      <a class="nav-pill" href="#sec-dificuldade">5. Dificuldade</a>
+      <a class="nav-pill" href="#sec-relatorio">6. Relatório &amp; Limitações</a>
+    </nav>
+
+    <!-- Barra de filtros -->
+    <section class="filter-bar" aria-label="Filtros globais">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="filter-year">Ano / Edição</label>
+          <select id="filter-year">
+            <option value="ALL">Todos os anos (8 edições)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-materia">Matéria</label>
+          <select id="filter-materia">
+            <option value="ALL">Todas as matérias (7)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-search">Pesquisar assunto</label>
+          <input id="filter-search" type="text" placeholder="Ex.: ecologia, gramática, razão..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>Exibição nos gráficos</label>
+          <div class="segmented" role="group" aria-label="Alternar entre quantidade e porcentagem">
+            <button id="mode-count" type="button" class="active" data-mode="count">Quantidade</button>
+            <button id="mode-pct" type="button" data-mode="pct">Porcentagem (%)</button>
+          </div>
+        </div>
+        <div class="field">
+          <button id="btn-clear" class="btn" type="button" style="width: 100%;">Limpar filtros</button>
+        </div>
+      </div>
+      <div class="filter-status" id="filter-status"></div>
+    </section>
+
+    <!-- 1. Visão Geral -->
+    <section id="visao-geral" class="kpi-grid" aria-label="Indicadores gerais">
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpi-total-label">Total de questões</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-sub" id="kpi-total-sub">—</div>
+      </div>
+      <div class="kpi-card kpi-valid">
+        <div class="kpi-label">Questões válidas</div>
+        <div class="kpi-value" id="kpi-valid">—</div>
+        <div class="kpi-sub" id="kpi-valid-sub">—</div>
+      </div>
+      <div class="kpi-card kpi-annulled">
+        <div class="kpi-label">Questões anuladas</div>
+        <div class="kpi-value" id="kpi-annulled">—</div>
+        <div class="kpi-sub" id="kpi-annulled-sub">—</div>
+      </div>
+      <div class="kpi-card kpi-illegible">
+        <div class="kpi-label">Não legíveis</div>
+        <div class="kpi-value" id="kpi-illegible">—</div>
+        <div class="kpi-sub" id="kpi-illegible-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Matérias curriculares</div>
+        <div class="kpi-value" id="kpi-materias">—</div>
+        <div class="kpi-sub" id="kpi-materias-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Assuntos padronizados</div>
+        <div class="kpi-value" id="kpi-assuntos">—</div>
+        <div class="kpi-sub" id="kpi-assuntos-sub">—</div>
+      </div>
+    </section>
+
+    <!-- 2. Frequência por Matéria & 5. Dificuldade -->
+    <div class="grid-2">
+      <section id="sec-materias" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>2. Frequência por Matéria</h2>
+            <p id="materias-subtitle">Ordenada da maior para a menor frequência sobre questões válidas.</p>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-materias"></div>
+        <div class="callout" id="materias-callout"></div>
+      </section>
+
+      <section id="sec-dificuldade" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>5. Distribuição de Dificuldade</h2>
+            <p id="dificuldade-subtitle">Questões válidas classificadas em fácil, médio e difícil.</p>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-dificuldade"></div>
+        <div class="callout warn" id="dificuldade-nota">
+          <strong>Nota metodológica:</strong> A dificuldade foi estimada por classificação pedagógica prévia nos CSVs originais, não medida pelo desempenho real de candidatos. Questões anuladas (1) e não legíveis (24) não integram estes cálculos.
+        </div>
+        <div class="callout" id="dificuldade-year-warning" style="display: none;"></div>
+      </section>
+    </div>
+
+    <!-- 4. Frequência por Ano -->
+    <section id="sec-anos" class="panel" style="margin-top: 20px;">
+      <div class="panel-header">
+        <div>
+          <h2>4. Frequência por Ano (Comparação entre Edições)</h2>
+          <p id="anos-subtitle">Comparação entre as 8 provas (atenção: 2023 possui 40 questões; demais edições possuem 50).</p>
+        </div>
+        <div style="min-width: 220px;">
+          <label for="year-chart-materia" style="font-size: 0.74rem; font-weight: 600; color: var(--text-subtle); display: block; margin-bottom: 4px; text-transform: uppercase;">Matéria no gráfico anual</label>
+          <select id="year-chart-materia">
+            <option value="ALL">Todas as matérias (empilhado)</option>
+          </select>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chart-anos"></div>
+      <div class="legend" id="legend-anos"></div>
+      <div class="callout" id="anos-callout"></div>
+    </section>
+
+    <!-- 3. Frequência por Assunto -->
+    <section id="sec-assuntos" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>3. Frequência e Recorrência por Assunto Padronizado</h2>
+          <p id="assuntos-subtitle">Clique nos cabeçalhos para ordenar. Os pontos indicam presença em cada edição (2017–2026).</p>
+        </div>
+        <div id="assuntos-count-badge" style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th class="sortable" data-sort="materia">Matéria <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="assunto_padronizado">Assunto Padronizado <span class="sort-ind"></span></th>
+              <th class="num sortable" data-sort="validas">Válidas <span class="sort-ind"></span></th>
+              <th class="num sortable" data-sort="pct">% Válidas <span class="sort-ind"></span></th>
+              <th class="num sortable" data-sort="anuladas">Anuladas <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="anos_presentes">Edições (8) <span class="sort-ind"></span></th>
+              <th class="num sortable" data-sort="recorrencia_pct">Recorrência <span class="sort-ind"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-assuntos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. Relatório e Limitações -->
+    <section id="sec-relatorio" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>6. Relatório Consolidado e Limitações dos Dados</h2>
+          <p>Síntese fiel de <code>resultados/relatorio.md</code>. Frequência histórica não constitui previsão garantida de provas futuras.</p>
+        </div>
+      </div>
+      <div class="report-grid">
+        <div class="subcard">
+          <h3>Principais Conclusões Observadas</h3>
+          <ol id="report-conclusions"></ol>
+        </div>
+        <div class="subcard">
+          <h3>Limitações dos Dados</h3>
+          <ol id="report-limitations"></ol>
+        </div>
+        <div class="subcard">
+          <h3>Composição por Edição (Total vs. Válidas)</h3>
+          <div id="report-editions-table"></div>
+        </div>
+      </div>
+      <details class="raw-report">
+        <summary>Visualizar texto integral de resultados/relatorio.md</summary>
+        <pre id="raw-report-pre"></pre>
+      </details>
+    </section>
+
+    <footer>
+      Gerado a partir de resultados/ (frequencia_materias.csv, frequencia_assuntos.csv, frequencia_por_ano.csv, dificuldade.csv e relatorio.md) · Funcionamento 100% offline.
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const DATA = {"meta": {"total_questoes": 390, "questoes_validas": 365, "questoes_anuladas": 1, "questoes_nao_legiveis": 24, "qtd_materias": 7, "qtd_assuntos": 41, "years": ["2017", "2018", "2019", "2020", "2023", "2024", "2025", "2026"], "annulled_detail": {"ano": "2020", "questao": "23", "materia": "Matemática", "assunto_padronizado": "Álgebra", "descricao": "2020 Q23 (Matemática / Álgebra)"}}, "frequencia_materias": [{"materia": "Português", "questoes_validas": 107, "percentual_validas_pct": 29.32, "questoes_anuladas": 0, "questoes_nao_legiveis": 0, "total_geral": 107}, {"materia": "Matemática", "questoes_validas": 56, "percentual_validas_pct": 15.34, "questoes_anuladas": 1, "questoes_nao_legiveis": 0, "total_geral": 57}, {"materia": "Biologia", "questoes_validas": 55, "percentual_validas_pct": 15.07, "questoes_anuladas": 0, "questoes_nao_legiveis": 0, "total_geral": 55}, {"materia": "História", "questoes_validas": 43, "percentual_validas_pct": 11.78, "questoes_anuladas": 0, "questoes_nao_legiveis": 0, "total_geral": 43}, {"materia": "Física", "questoes_validas": 38, "percentual_validas_pct": 10.41, "questoes_anuladas": 0, "questoes_nao_legiveis": 0, "total_geral": 38}, {"materia": "Geografia", "questoes_validas": 35, "percentual_validas_pct": 9.59, "questoes_anuladas": 0, "questoes_nao_legiveis": 0, "total_geral": 35}, {"materia": "Química", "questoes_validas": 31, "percentual_validas_pct": 8.49, "questoes_anuladas": 0, "questoes_nao_legiveis": 0, "total_geral": 31}], "frequencia_assuntos": [{"materia": "Português", "assunto_padronizado": "Interpretação de texto", "questoes_validas": 73, "percentual_validas_pct": 20.0, "questoes_anuladas": 0, "total_classificadas": 73, "anos_presentes": 8, "total_anos_analisados": 8, "recorrencia_pct": 100.0, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2024", "2025", "2026"]}, {"materia": "Português", "assunto_padronizado": "Gramática", "questoes_validas": 30, "percentual_validas_pct": 8.22, "questoes_anuladas": 0, "total_classificadas": 30, "anos_presentes": 8, "total_anos_analisados": 8, "recorrencia_pct": 100.0, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2024", "2025", "2026"]}, {"materia": "História", "assunto_padronizado": "História Geral", "questoes_validas": 27, "percentual_validas_pct": 7.4, "questoes_anuladas": 0, "total_classificadas": 27, "anos_presentes": 8, "total_anos_analisados": 8, "recorrencia_pct": 100.0, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2024", "2025", "2026"]}, {"materia": "Matemática", "assunto_padronizado": "Razão e proporção", "questoes_validas": 26, "percentual_validas_pct": 7.12, "questoes_anuladas": 0, "total_classificadas": 26, "anos_presentes": 8, "total_anos_analisados": 8, "recorrencia_pct": 100.0, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2024", "2025", "2026"]}, {"materia": "Química", "assunto_padronizado": "Química geral", "questoes_validas": 18, "percentual_validas_pct": 4.93, "questoes_anuladas": 0, "total_classificadas": 18, "anos_presentes": 6, "total_anos_analisados": 8, "recorrencia_pct": 75.0, "anos_lista": ["2017", "2018", "2019", "2023", "2025", "2026"]}, {"materia": "Biologia", "assunto_padronizado": "Ecologia", "questoes_validas": 18, "percentual_validas_pct": 4.93, "questoes_anuladas": 0, "total_classificadas": 18, "anos_presentes": 5, "total_anos_analisados": 8, "recorrencia_pct": 62.5, "anos_lista": ["2017", "2023", "2024", "2025", "2026"]}, {"materia": "História", "assunto_padronizado": "História do Brasil", "questoes_validas": 16, "percentual_validas_pct": 4.38, "questoes_anuladas": 0, "total_classificadas": 16, "anos_presentes": 7, "total_anos_analisados": 8, "recorrencia_pct": 87.5, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2024", "2025"]}, {"materia": "Matemática", "assunto_padronizado": "Geometria", "questoes_validas": 15, "percentual_validas_pct": 4.11, "questoes_anuladas": 0, "total_classificadas": 15, "anos_presentes": 7, "total_anos_analisados": 8, "recorrencia_pct": 87.5, "anos_lista": ["2017", "2018", "2019", "2020", "2024", "2025", "2026"]}, {"materia": "Física", "assunto_padronizado": "Mecânica", "questoes_validas": 13, "percentual_validas_pct": 3.56, "questoes_anuladas": 0, "total_classificadas": 13, "anos_presentes": 8, "total_anos_analisados": 8, "recorrencia_pct": 100.0, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2024", "2025", "2026"]}, {"materia": "Física", "assunto_padronizado": "Termologia", "questoes_validas": 11, "percentual_validas_pct": 3.01, "questoes_anuladas": 0, "total_classificadas": 11, "anos_presentes": 7, "total_anos_analisados": 8, "recorrencia_pct": 87.5, "anos_lista": ["2017", "2018", "2019", "2020", "2024", "2025", "2026"]}, {"materia": "Geografia", "assunto_padronizado": "Geografia física", "questoes_validas": 10, "percentual_validas_pct": 2.74, "questoes_anuladas": 0, "total_classificadas": 10, "anos_presentes": 6, "total_anos_analisados": 8, "recorrencia_pct": 75.0, "anos_lista": ["2017", "2018", "2019", "2023", "2024", "2026"]}, {"materia": "Geografia", "assunto_padronizado": "Geografia do Brasil", "questoes_validas": 10, "percentual_validas_pct": 2.74, "questoes_anuladas": 0, "total_classificadas": 10, "anos_presentes": 5, "total_anos_analisados": 8, "recorrencia_pct": 62.5, "anos_lista": ["2019", "2020", "2024", "2025", "2026"]}, {"materia": "Geografia", "assunto_padronizado": "Geografia humana", "questoes_validas": 10, "percentual_validas_pct": 2.74, "questoes_anuladas": 0, "total_classificadas": 10, "anos_presentes": 4, "total_anos_analisados": 8, "recorrencia_pct": 50.0, "anos_lista": ["2017", "2018", "2019", "2020"]}, {"materia": "Biologia", "assunto_padronizado": "Doenças e parasitoses", "questoes_validas": 9, "percentual_validas_pct": 2.47, "questoes_anuladas": 0, "total_classificadas": 9, "anos_presentes": 7, "total_anos_analisados": 8, "recorrencia_pct": 87.5, "anos_lista": ["2017", "2018", "2019", "2020", "2024", "2025", "2026"]}, {"materia": "Biologia", "assunto_padronizado": "Zoologia", "questoes_validas": 8, "percentual_validas_pct": 2.19, "questoes_anuladas": 0, "total_classificadas": 8, "anos_presentes": 6, "total_anos_analisados": 8, "recorrencia_pct": 75.0, "anos_lista": ["2018", "2019", "2020", "2023", "2024", "2026"]}, {"materia": "Biologia", "assunto_padronizado": "Fisiologia", "questoes_validas": 7, "percentual_validas_pct": 1.92, "questoes_anuladas": 0, "total_classificadas": 7, "anos_presentes": 6, "total_anos_analisados": 8, "recorrencia_pct": 75.0, "anos_lista": ["2017", "2018", "2019", "2020", "2023", "2026"]}, {"materia": "Química", "assunto_padronizado": "Química inorgânica", "questoes_validas": 6, "percentual_validas_pct": 1.64, "questoes_anuladas": 0, "total_classificadas": 6, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2019", "2020", "2024"]}, {"materia": "Física", "assunto_padronizado": "Eletricidade", "questoes_validas": 4, "percentual_validas_pct": 1.1, "questoes_anuladas": 0, "total_classificadas": 4, "anos_presentes": 4, "total_anos_analisados": 8, "recorrencia_pct": 50.0, "anos_lista": ["2017", "2018", "2019", "2025"]}, {"materia": "Física", "assunto_padronizado": "Óptica", "questoes_validas": 4, "percentual_validas_pct": 1.1, "questoes_anuladas": 0, "total_classificadas": 4, "anos_presentes": 4, "total_anos_analisados": 8, "recorrencia_pct": 50.0, "anos_lista": ["2017", "2018", "2020", "2024"]}, {"materia": "Português", "assunto_padronizado": "Figuras de linguagem", "questoes_validas": 4, "percentual_validas_pct": 1.1, "questoes_anuladas": 0, "total_classificadas": 4, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2018", "2020", "2024"]}, {"materia": "Química", "assunto_padronizado": "Química orgânica", "questoes_validas": 4, "percentual_validas_pct": 1.1, "questoes_anuladas": 0, "total_classificadas": 4, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2024", "2025", "2026"]}, {"materia": "Biologia", "assunto_padronizado": "Citologia", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2018", "2019", "2020"]}, {"materia": "Matemática", "assunto_padronizado": "Funções", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2019", "2024", "2025"]}, {"materia": "Matemática", "assunto_padronizado": "Notação científica", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2023", "2024", "2026"]}, {"materia": "Matemática", "assunto_padronizado": "Álgebra", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 1, "total_classificadas": 4, "anos_presentes": 3, "total_anos_analisados": 8, "recorrencia_pct": 37.5, "anos_lista": ["2017", "2018", "2023"]}, {"materia": "Biologia", "assunto_padronizado": "Botânica", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2024", "2025"]}, {"materia": "Biologia", "assunto_padronizado": "Metabolismo energético", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2025", "2026"]}, {"materia": "Geografia", "assunto_padronizado": "Geografia agrária e econômica", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2020", "2025"]}, {"materia": "Matemática", "assunto_padronizado": "Estatística", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2023", "2024"]}, {"materia": "Química", "assunto_padronizado": "Físico-química", "questoes_validas": 3, "percentual_validas_pct": 0.82, "questoes_anuladas": 0, "total_classificadas": 3, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2019", "2020"]}, {"materia": "Biologia", "assunto_padronizado": "Nutrição humana", "questoes_validas": 2, "percentual_validas_pct": 0.55, "questoes_anuladas": 0, "total_classificadas": 2, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2025", "2026"]}, {"materia": "Física", "assunto_padronizado": "Eletromagnetismo", "questoes_validas": 2, "percentual_validas_pct": 0.55, "questoes_anuladas": 0, "total_classificadas": 2, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2017", "2026"]}, {"materia": "Geografia", "assunto_padronizado": "Cartografia", "questoes_validas": 2, "percentual_validas_pct": 0.55, "questoes_anuladas": 0, "total_classificadas": 2, "anos_presentes": 2, "total_anos_analisados": 8, "recorrencia_pct": 25.0, "anos_lista": ["2018", "2019"]}, {"materia": "Física", "assunto_padronizado": "Ondulatória", "questoes_validas": 2, "percentual_validas_pct": 0.55, "questoes_anuladas": 0, "total_classificadas": 2, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2023"]}, {"materia": "Biologia", "assunto_padronizado": "Microbiologia", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2018"]}, {"materia": "Biologia", "assunto_padronizado": "Saúde humana", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2025"]}, {"materia": "Física", "assunto_padronizado": "Astronomia", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2019"]}, {"materia": "Física", "assunto_padronizado": "Hidrostática", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2023"]}, {"materia": "Matemática", "assunto_padronizado": "Análise combinatória", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2025"]}, {"materia": "Matemática", "assunto_padronizado": "Problemas com operações fundamentais", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2026"]}, {"materia": "Matemática", "assunto_padronizado": "Teoria dos números", "questoes_validas": 1, "percentual_validas_pct": 0.27, "questoes_anuladas": 0, "total_classificadas": 1, "anos_presentes": 1, "total_anos_analisados": 8, "recorrencia_pct": 12.5, "anos_lista": ["2020"]}], "frequencia_por_ano": [{"materia": "Português", "assunto_padronizado": "Interpretação de texto", "por_ano": {"2017": 16, "2018": 2, "2019": 6, "2020": 7, "2023": 11, "2024": 11, "2025": 8, "2026": 12}, "total_geral": 73, "anos_presentes": 8}, {"materia": "Português", "assunto_padronizado": "Gramática", "por_ano": {"2017": 4, "2018": 5, "2019": 5, "2020": 5, "2023": 2, "2024": 2, "2025": 3, "2026": 4}, "total_geral": 30, "anos_presentes": 8}, {"materia": "História", "assunto_padronizado": "História Geral", "por_ano": {"2017": 3, "2018": 3, "2019": 5, "2020": 5, "2023": 3, "2024": 1, "2025": 5, "2026": 2}, "total_geral": 27, "anos_presentes": 8}, {"materia": "Matemática", "assunto_padronizado": "Razão e proporção", "por_ano": {"2017": 4, "2018": 4, "2019": 5, "2020": 2, "2023": 2, "2024": 3, "2025": 3, "2026": 3}, "total_geral": 26, "anos_presentes": 8}, {"materia": "Biologia", "assunto_padronizado": "Ecologia", "por_ano": {"2017": 1, "2018": 0, "2019": 0, "2020": 0, "2023": 6, "2024": 4, "2025": 2, "2026": 5}, "total_geral": 18, "anos_presentes": 5}, {"materia": "Química", "assunto_padronizado": "Química geral", "por_ano": {"2017": 4, "2018": 6, "2019": 1, "2020": 0, "2023": 2, "2024": 0, "2025": 2, "2026": 3}, "total_geral": 18, "anos_presentes": 6}, {"materia": "História", "assunto_padronizado": "História do Brasil", "por_ano": {"2017": 1, "2018": 4, "2019": 2, "2020": 1, "2023": 1, "2024": 4, "2025": 3, "2026": 0}, "total_geral": 16, "anos_presentes": 7}, {"materia": "Matemática", "assunto_padronizado": "Geometria", "por_ano": {"2017": 2, "2018": 3, "2019": 3, "2020": 2, "2023": 0, "2024": 2, "2025": 2, "2026": 1}, "total_geral": 15, "anos_presentes": 7}, {"materia": "Física", "assunto_padronizado": "Mecânica", "por_ano": {"2017": 2, "2018": 3, "2019": 1, "2020": 3, "2023": 1, "2024": 1, "2025": 1, "2026": 1}, "total_geral": 13, "anos_presentes": 8}, {"materia": "Física", "assunto_padronizado": "Termologia", "por_ano": {"2017": 2, "2018": 1, "2019": 1, "2020": 3, "2023": 0, "2024": 1, "2025": 1, "2026": 2}, "total_geral": 11, "anos_presentes": 7}, {"materia": "Geografia", "assunto_padronizado": "Geografia do Brasil", "por_ano": {"2017": 0, "2018": 0, "2019": 1, "2020": 1, "2023": 0, "2024": 4, "2025": 3, "2026": 1}, "total_geral": 10, "anos_presentes": 5}, {"materia": "Geografia", "assunto_padronizado": "Geografia física", "por_ano": {"2017": 1, "2018": 2, "2019": 2, "2020": 0, "2023": 1, "2024": 1, "2025": 0, "2026": 3}, "total_geral": 10, "anos_presentes": 6}, {"materia": "Geografia", "assunto_padronizado": "Geografia humana", "por_ano": {"2017": 2, "2018": 4, "2019": 3, "2020": 1, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 10, "anos_presentes": 4}, {"materia": "Biologia", "assunto_padronizado": "Doenças e parasitoses", "por_ano": {"2017": 2, "2018": 1, "2019": 2, "2020": 1, "2023": 0, "2024": 1, "2025": 1, "2026": 1}, "total_geral": 9, "anos_presentes": 7}, {"materia": "Biologia", "assunto_padronizado": "Zoologia", "por_ano": {"2017": 0, "2018": 2, "2019": 1, "2020": 1, "2023": 1, "2024": 2, "2025": 0, "2026": 1}, "total_geral": 8, "anos_presentes": 6}, {"materia": "Biologia", "assunto_padronizado": "Fisiologia", "por_ano": {"2017": 1, "2018": 1, "2019": 1, "2020": 2, "2023": 1, "2024": 0, "2025": 0, "2026": 1}, "total_geral": 7, "anos_presentes": 6}, {"materia": "Química", "assunto_padronizado": "Química inorgânica", "por_ano": {"2017": 0, "2018": 0, "2019": 3, "2020": 2, "2023": 0, "2024": 1, "2025": 0, "2026": 0}, "total_geral": 6, "anos_presentes": 3}, {"materia": "Física", "assunto_padronizado": "Eletricidade", "por_ano": {"2017": 1, "2018": 1, "2019": 1, "2020": 0, "2023": 0, "2024": 0, "2025": 1, "2026": 0}, "total_geral": 4, "anos_presentes": 4}, {"materia": "Física", "assunto_padronizado": "Óptica", "por_ano": {"2017": 1, "2018": 1, "2019": 0, "2020": 1, "2023": 0, "2024": 1, "2025": 0, "2026": 0}, "total_geral": 4, "anos_presentes": 4}, {"materia": "Português", "assunto_padronizado": "Figuras de linguagem", "por_ano": {"2017": 0, "2018": 1, "2019": 0, "2020": 1, "2023": 0, "2024": 2, "2025": 0, "2026": 0}, "total_geral": 4, "anos_presentes": 3}, {"materia": "Química", "assunto_padronizado": "Química orgânica", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 1, "2025": 2, "2026": 1}, "total_geral": 4, "anos_presentes": 3}, {"materia": "Biologia", "assunto_padronizado": "Botânica", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 1, "2025": 2, "2026": 0}, "total_geral": 3, "anos_presentes": 2}, {"materia": "Biologia", "assunto_padronizado": "Citologia", "por_ano": {"2017": 0, "2018": 1, "2019": 1, "2020": 1, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 3, "anos_presentes": 3}, {"materia": "Biologia", "assunto_padronizado": "Metabolismo energético", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 2, "2026": 1}, "total_geral": 3, "anos_presentes": 2}, {"materia": "Geografia", "assunto_padronizado": "Geografia agrária e econômica", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 2, "2023": 0, "2024": 0, "2025": 1, "2026": 0}, "total_geral": 3, "anos_presentes": 2}, {"materia": "Matemática", "assunto_padronizado": "Estatística", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 1, "2024": 2, "2025": 0, "2026": 0}, "total_geral": 3, "anos_presentes": 2}, {"materia": "Matemática", "assunto_padronizado": "Funções", "por_ano": {"2017": 0, "2018": 0, "2019": 1, "2020": 0, "2023": 0, "2024": 1, "2025": 1, "2026": 0}, "total_geral": 3, "anos_presentes": 3}, {"materia": "Matemática", "assunto_padronizado": "Notação científica", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 1, "2024": 1, "2025": 0, "2026": 1}, "total_geral": 3, "anos_presentes": 3}, {"materia": "Matemática", "assunto_padronizado": "Álgebra", "por_ano": {"2017": 1, "2018": 1, "2019": 0, "2020": 0, "2023": 1, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 3, "anos_presentes": 3}, {"materia": "Química", "assunto_padronizado": "Físico-química", "por_ano": {"2017": 0, "2018": 0, "2019": 1, "2020": 2, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 3, "anos_presentes": 2}, {"materia": "Biologia", "assunto_padronizado": "Nutrição humana", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 1, "2026": 1}, "total_geral": 2, "anos_presentes": 2}, {"materia": "Física", "assunto_padronizado": "Eletromagnetismo", "por_ano": {"2017": 1, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 1}, "total_geral": 2, "anos_presentes": 2}, {"materia": "Física", "assunto_padronizado": "Ondulatória", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 2, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 2, "anos_presentes": 1}, {"materia": "Geografia", "assunto_padronizado": "Cartografia", "por_ano": {"2017": 0, "2018": 1, "2019": 1, "2020": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 2, "anos_presentes": 2}, {"materia": "Biologia", "assunto_padronizado": "Microbiologia", "por_ano": {"2017": 0, "2018": 1, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 1, "anos_presentes": 1}, {"materia": "Biologia", "assunto_padronizado": "Saúde humana", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 1, "2026": 0}, "total_geral": 1, "anos_presentes": 1}, {"materia": "Física", "assunto_padronizado": "Astronomia", "por_ano": {"2017": 0, "2018": 0, "2019": 1, "2020": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 1, "anos_presentes": 1}, {"materia": "Física", "assunto_padronizado": "Hidrostática", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 1, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 1, "anos_presentes": 1}, {"materia": "Matemática", "assunto_padronizado": "Análise combinatória", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 1, "2026": 0}, "total_geral": 1, "anos_presentes": 1}, {"materia": "Matemática", "assunto_padronizado": "Problemas com operações fundamentais", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 0, "2023": 0, "2024": 0, "2025": 0, "2026": 1}, "total_geral": 1, "anos_presentes": 1}, {"materia": "Matemática", "assunto_padronizado": "Teoria dos números", "por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 1, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "total_geral": 1, "anos_presentes": 1}], "anuladas_por_ano": {"2017": 0, "2018": 0, "2019": 0, "2020": 1, "2023": 0, "2024": 0, "2025": 0, "2026": 0}, "nao_legiveis_por_ano": {"2017": 1, "2018": 2, "2019": 2, "2020": 5, "2023": 3, "2024": 3, "2025": 4, "2026": 4}, "dificuldade": [{"nivel": "materia", "materia": "Biologia", "assunto_padronizado": "(Todos os assuntos)", "facil": 33, "medio": 22, "dificil": 0, "total_validas": 55, "pct_facil": 60.0, "pct_medio": 40.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "materia", "materia": "Física", "assunto_padronizado": "(Todos os assuntos)", "facil": 24, "medio": 14, "dificil": 0, "total_validas": 38, "pct_facil": 63.16, "pct_medio": 36.84, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "materia", "materia": "Geografia", "assunto_padronizado": "(Todos os assuntos)", "facil": 17, "medio": 18, "dificil": 0, "total_validas": 35, "pct_facil": 48.57, "pct_medio": 51.43, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "materia", "materia": "História", "assunto_padronizado": "(Todos os assuntos)", "facil": 27, "medio": 16, "dificil": 0, "total_validas": 43, "pct_facil": 62.79, "pct_medio": 37.21, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "materia", "materia": "Matemática", "assunto_padronizado": "(Todos os assuntos)", "facil": 21, "medio": 34, "dificil": 1, "total_validas": 56, "pct_facil": 37.5, "pct_medio": 60.71, "pct_dificil": 1.79, "questoes_anuladas_excluidas": 1}, {"nivel": "materia", "materia": "Português", "assunto_padronizado": "(Todos os assuntos)", "facil": 58, "medio": 46, "dificil": 3, "total_validas": 107, "pct_facil": 54.21, "pct_medio": 42.99, "pct_dificil": 2.8, "questoes_anuladas_excluidas": 0}, {"nivel": "materia", "materia": "Química", "assunto_padronizado": "(Todos os assuntos)", "facil": 26, "medio": 5, "dificil": 0, "total_validas": 31, "pct_facil": 83.87, "pct_medio": 16.13, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Botânica", "facil": 2, "medio": 1, "dificil": 0, "total_validas": 3, "pct_facil": 66.67, "pct_medio": 33.33, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Citologia", "facil": 2, "medio": 1, "dificil": 0, "total_validas": 3, "pct_facil": 66.67, "pct_medio": 33.33, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Doenças e parasitoses", "facil": 5, "medio": 4, "dificil": 0, "total_validas": 9, "pct_facil": 55.56, "pct_medio": 44.44, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Ecologia", "facil": 15, "medio": 3, "dificil": 0, "total_validas": 18, "pct_facil": 83.33, "pct_medio": 16.67, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Fisiologia", "facil": 4, "medio": 3, "dificil": 0, "total_validas": 7, "pct_facil": 57.14, "pct_medio": 42.86, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Metabolismo energético", "facil": 1, "medio": 2, "dificil": 0, "total_validas": 3, "pct_facil": 33.33, "pct_medio": 66.67, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Microbiologia", "facil": 0, "medio": 1, "dificil": 0, "total_validas": 1, "pct_facil": 0.0, "pct_medio": 100.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Nutrição humana", "facil": 0, "medio": 2, "dificil": 0, "total_validas": 2, "pct_facil": 0.0, "pct_medio": 100.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Saúde humana", "facil": 1, "medio": 0, "dificil": 0, "total_validas": 1, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Biologia", "assunto_padronizado": "Zoologia", "facil": 3, "medio": 5, "dificil": 0, "total_validas": 8, "pct_facil": 37.5, "pct_medio": 62.5, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Astronomia", "facil": 0, "medio": 1, "dificil": 0, "total_validas": 1, "pct_facil": 0.0, "pct_medio": 100.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Eletricidade", "facil": 2, "medio": 2, "dificil": 0, "total_validas": 4, "pct_facil": 50.0, "pct_medio": 50.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Eletromagnetismo", "facil": 1, "medio": 1, "dificil": 0, "total_validas": 2, "pct_facil": 50.0, "pct_medio": 50.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Hidrostática", "facil": 1, "medio": 0, "dificil": 0, "total_validas": 1, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Mecânica", "facil": 9, "medio": 4, "dificil": 0, "total_validas": 13, "pct_facil": 69.23, "pct_medio": 30.77, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Ondulatória", "facil": 1, "medio": 1, "dificil": 0, "total_validas": 2, "pct_facil": 50.0, "pct_medio": 50.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Termologia", "facil": 7, "medio": 4, "dificil": 0, "total_validas": 11, "pct_facil": 63.64, "pct_medio": 36.36, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Física", "assunto_padronizado": "Óptica", "facil": 3, "medio": 1, "dificil": 0, "total_validas": 4, "pct_facil": 75.0, "pct_medio": 25.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Geografia", "assunto_padronizado": "Cartografia", "facil": 2, "medio": 0, "dificil": 0, "total_validas": 2, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Geografia", "assunto_padronizado": "Geografia agrária e econômica", "facil": 3, "medio": 0, "dificil": 0, "total_validas": 3, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Geografia", "assunto_padronizado": "Geografia do Brasil", "facil": 2, "medio": 8, "dificil": 0, "total_validas": 10, "pct_facil": 20.0, "pct_medio": 80.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Geografia", "assunto_padronizado": "Geografia física", "facil": 7, "medio": 3, "dificil": 0, "total_validas": 10, "pct_facil": 70.0, "pct_medio": 30.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Geografia", "assunto_padronizado": "Geografia humana", "facil": 3, "medio": 7, "dificil": 0, "total_validas": 10, "pct_facil": 30.0, "pct_medio": 70.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "História", "assunto_padronizado": "História Geral", "facil": 17, "medio": 10, "dificil": 0, "total_validas": 27, "pct_facil": 62.96, "pct_medio": 37.04, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "História", "assunto_padronizado": "História do Brasil", "facil": 10, "medio": 6, "dificil": 0, "total_validas": 16, "pct_facil": 62.5, "pct_medio": 37.5, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Análise combinatória", "facil": 0, "medio": 1, "dificil": 0, "total_validas": 1, "pct_facil": 0.0, "pct_medio": 100.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Estatística", "facil": 1, "medio": 2, "dificil": 0, "total_validas": 3, "pct_facil": 33.33, "pct_medio": 66.67, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Funções", "facil": 3, "medio": 0, "dificil": 0, "total_validas": 3, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Geometria", "facil": 4, "medio": 10, "dificil": 1, "total_validas": 15, "pct_facil": 26.67, "pct_medio": 66.67, "pct_dificil": 6.67, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Notação científica", "facil": 0, "medio": 3, "dificil": 0, "total_validas": 3, "pct_facil": 0.0, "pct_medio": 100.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Problemas com operações fundamentais", "facil": 0, "medio": 1, "dificil": 0, "total_validas": 1, "pct_facil": 0.0, "pct_medio": 100.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Razão e proporção", "facil": 10, "medio": 16, "dificil": 0, "total_validas": 26, "pct_facil": 38.46, "pct_medio": 61.54, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Teoria dos números", "facil": 1, "medio": 0, "dificil": 0, "total_validas": 1, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Matemática", "assunto_padronizado": "Álgebra", "facil": 2, "medio": 1, "dificil": 0, "total_validas": 3, "pct_facil": 66.67, "pct_medio": 33.33, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 1}, {"nivel": "assunto", "materia": "Português", "assunto_padronizado": "Figuras de linguagem", "facil": 1, "medio": 3, "dificil": 0, "total_validas": 4, "pct_facil": 25.0, "pct_medio": 75.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Português", "assunto_padronizado": "Gramática", "facil": 6, "medio": 21, "dificil": 3, "total_validas": 30, "pct_facil": 20.0, "pct_medio": 70.0, "pct_dificil": 10.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Português", "assunto_padronizado": "Interpretação de texto", "facil": 51, "medio": 22, "dificil": 0, "total_validas": 73, "pct_facil": 69.86, "pct_medio": 30.14, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Química", "assunto_padronizado": "Físico-química", "facil": 3, "medio": 0, "dificil": 0, "total_validas": 3, "pct_facil": 100.0, "pct_medio": 0.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Química", "assunto_padronizado": "Química geral", "facil": 17, "medio": 1, "dificil": 0, "total_validas": 18, "pct_facil": 94.44, "pct_medio": 5.56, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Química", "assunto_padronizado": "Química inorgânica", "facil": 5, "medio": 1, "dificil": 0, "total_validas": 6, "pct_facil": 83.33, "pct_medio": 16.67, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}, {"nivel": "assunto", "materia": "Química", "assunto_padronizado": "Química orgânica", "facil": 1, "medio": 3, "dificil": 0, "total_validas": 4, "pct_facil": 25.0, "pct_medio": 75.0, "pct_dificil": 0.0, "questoes_anuladas_excluidas": 0}], "relatorio_md": "# Análise Estatística das Provas — Vestibulinho ETEC (2017–2026)\n\n> **Nota metodológica:** Todas as análises curriculares (frequência de matérias, assuntos, recorrência e dificuldade) consideram exclusivamente as **365 questões válidas** (`status_questao == \"normal\"`). A questão **anulada** (1) e as questões **não legíveis** (24) são contabilizadas separadamente.\n\n## 1. Resumo Geral da Base Consolidada\n\n- **Total de questões processadas (`questoes.csv`):** 390\n- **Questões válidas (`normal`):** 365 (93.59% do total)\n- **Questões anuladas (`anulada`):** 1 (0.26% do total) — 2020 Q23 (Matemática / Álgebra)\n- **Questões não legíveis (`não legível`):** 24 (6.15% do total)\n- **Edições analisadas (8 provas de 1º semestre):** 2017, 2018, 2019, 2020, 2023, 2024, 2025, 2026\n- **Assuntos curriculares padronizados observados:** 41\n\n### Composição por Edição\n\n| Ano | Total na Prova | Válidas (`normal`) | Anuladas | Não Legíveis |\n|---|---:|---:|---:|---:|\n| 2017 | 50 | 49 | 0 | 1 |\n| 2018 | 50 | 48 | 0 | 2 |\n| 2019 | 50 | 48 | 0 | 2 |\n| 2020 | 50 | 44 | 1 | 5 |\n| 2023 | 40 | 37 | 0 | 3 |\n| 2024 | 50 | 47 | 0 | 3 |\n| 2025 | 50 | 46 | 0 | 4 |\n| 2026 | 50 | 46 | 0 | 4 |\n\n## 2. Frequência por Matéria\n\n| Matéria | Questões Válidas | % sobre Válidas (365) | Anuladas (Separado) | Não Legíveis (Separado) | Total Geral |\n|---|---:|---:|---:|---:|---:|\n| Português | 107 | 29.32% | 0 | 0 | 107 |\n| Matemática | 56 | 15.34% | 1 | 0 | 57 |\n| Biologia | 55 | 15.07% | 0 | 0 | 55 |\n| História | 43 | 11.78% | 0 | 0 | 43 |\n| Física | 38 | 10.41% | 0 | 0 | 38 |\n| Geografia | 35 | 9.59% | 0 | 0 | 35 |\n| Química | 31 | 8.49% | 0 | 0 | 31 |\n| não legível (separado) | 0 | 0.00% | 0 | 24 | 24 |\n\n## 3. Frequência e Recorrência dos Assuntos Padronizados\n\nA tabela completa está em `resultados/frequencia_assuntos.csv`. Abaixo estão todos os **41 assuntos curriculares** ordenados por número de questões válidas e recorrência entre as 8 provas:\n\n| # | Matéria | Assunto Padronizado | Válidas | % Válidas | Anuladas | Anos Presentes (de 8) | Recorrência |\n|---:|---|---|---:|---:|---:|---:|---:|\n| 1 | Português | Interpretação de texto | 73 | 20.00% | 0 | 8/8 | 100.00% |\n| 2 | Português | Gramática | 30 | 8.22% | 0 | 8/8 | 100.00% |\n| 3 | História | História Geral | 27 | 7.40% | 0 | 8/8 | 100.00% |\n| 4 | Matemática | Razão e proporção | 26 | 7.12% | 0 | 8/8 | 100.00% |\n| 5 | Química | Química geral | 18 | 4.93% | 0 | 6/8 | 75.00% |\n| 6 | Biologia | Ecologia | 18 | 4.93% | 0 | 5/8 | 62.50% |\n| 7 | História | História do Brasil | 16 | 4.38% | 0 | 7/8 | 87.50% |\n| 8 | Matemática | Geometria | 15 | 4.11% | 0 | 7/8 | 87.50% |\n| 9 | Física | Mecânica | 13 | 3.56% | 0 | 8/8 | 100.00% |\n| 10 | Física | Termologia | 11 | 3.01% | 0 | 7/8 | 87.50% |\n| 11 | Geografia | Geografia física | 10 | 2.74% | 0 | 6/8 | 75.00% |\n| 12 | Geografia | Geografia do Brasil | 10 | 2.74% | 0 | 5/8 | 62.50% |\n| 13 | Geografia | Geografia humana | 10 | 2.74% | 0 | 4/8 | 50.00% |\n| 14 | Biologia | Doenças e parasitoses | 9 | 2.47% | 0 | 7/8 | 87.50% |\n| 15 | Biologia | Zoologia | 8 | 2.19% | 0 | 6/8 | 75.00% |\n| 16 | Biologia | Fisiologia | 7 | 1.92% | 0 | 6/8 | 75.00% |\n| 17 | Química | Química inorgânica | 6 | 1.64% | 0 | 3/8 | 37.50% |\n| 18 | Física | Eletricidade | 4 | 1.10% | 0 | 4/8 | 50.00% |\n| 19 | Física | Óptica | 4 | 1.10% | 0 | 4/8 | 50.00% |\n| 20 | Português | Figuras de linguagem | 4 | 1.10% | 0 | 3/8 | 37.50% |\n| 21 | Química | Química orgânica | 4 | 1.10% | 0 | 3/8 | 37.50% |\n| 22 | Biologia | Citologia | 3 | 0.82% | 0 | 3/8 | 37.50% |\n| 23 | Matemática | Funções | 3 | 0.82% | 0 | 3/8 | 37.50% |\n| 24 | Matemática | Notação científica | 3 | 0.82% | 0 | 3/8 | 37.50% |\n| 25 | Matemática | Álgebra | 3 | 0.82% | 1 | 3/8 | 37.50% |\n| 26 | Biologia | Botânica | 3 | 0.82% | 0 | 2/8 | 25.00% |\n| 27 | Biologia | Metabolismo energético | 3 | 0.82% | 0 | 2/8 | 25.00% |\n| 28 | Geografia | Geografia agrária e econômica | 3 | 0.82% | 0 | 2/8 | 25.00% |\n| 29 | Matemática | Estatística | 3 | 0.82% | 0 | 2/8 | 25.00% |\n| 30 | Química | Físico-química | 3 | 0.82% | 0 | 2/8 | 25.00% |\n| 31 | Biologia | Nutrição humana | 2 | 0.55% | 0 | 2/8 | 25.00% |\n| 32 | Física | Eletromagnetismo | 2 | 0.55% | 0 | 2/8 | 25.00% |\n| 33 | Geografia | Cartografia | 2 | 0.55% | 0 | 2/8 | 25.00% |\n| 34 | Física | Ondulatória | 2 | 0.55% | 0 | 1/8 | 12.50% |\n| 35 | Biologia | Microbiologia | 1 | 0.27% | 0 | 1/8 | 12.50% |\n| 36 | Biologia | Saúde humana | 1 | 0.27% | 0 | 1/8 | 12.50% |\n| 37 | Física | Astronomia | 1 | 0.27% | 0 | 1/8 | 12.50% |\n| 38 | Física | Hidrostática | 1 | 0.27% | 0 | 1/8 | 12.50% |\n| 39 | Matemática | Análise combinatória | 1 | 0.27% | 0 | 1/8 | 12.50% |\n| 40 | Matemática | Problemas com operações fundamentais | 1 | 0.27% | 0 | 1/8 | 12.50% |\n| 41 | Matemática | Teoria dos números | 1 | 0.27% | 0 | 1/8 | 12.50% |\n\n### 3.1. Assuntos Mais Recorrentes (presentes em 6 ou mais das 8 edições)\n\n- **Português — Interpretação de texto:** 8/8 provas (73 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2024; 2025; 2026)\n- **Português — Gramática:** 8/8 provas (30 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2024; 2025; 2026)\n- **História — História Geral:** 8/8 provas (27 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2024; 2025; 2026)\n- **Matemática — Razão e proporção:** 8/8 provas (26 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2024; 2025; 2026)\n- **Química — Química geral:** 6/8 provas (18 questões válidas; anos: 2017; 2018; 2019; 2023; 2025; 2026)\n- **História — História do Brasil:** 7/8 provas (16 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2024; 2025)\n- **Matemática — Geometria:** 7/8 provas (15 questões válidas; anos: 2017; 2018; 2019; 2020; 2024; 2025; 2026)\n- **Física — Mecânica:** 8/8 provas (13 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2024; 2025; 2026)\n- **Física — Termologia:** 7/8 provas (11 questões válidas; anos: 2017; 2018; 2019; 2020; 2024; 2025; 2026)\n- **Geografia — Geografia física:** 6/8 provas (10 questões válidas; anos: 2017; 2018; 2019; 2023; 2024; 2026)\n- **Biologia — Doenças e parasitoses:** 7/8 provas (9 questões válidas; anos: 2017; 2018; 2019; 2020; 2024; 2025; 2026)\n- **Biologia — Zoologia:** 6/8 provas (8 questões válidas; anos: 2018; 2019; 2020; 2023; 2024; 2026)\n- **Biologia — Fisiologia:** 6/8 provas (7 questões válidas; anos: 2017; 2018; 2019; 2020; 2023; 2026)\n\n- **Assuntos pontuais (presentes em apenas 1 das 8 edições):** 8 assuntos.\n\n## 4. Comparação entre os Anos (2017–2026)\n\n### 4.1. Distribuição Anual de Questões Válidas por Matéria\n\n| Matéria | 2017 | 2018 | 2019 | 2020 | 2023 | 2024 | 2025 | 2026 | Total Válidas |\n|---| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |---:|\n| Biologia | 4 | 6 | 5 | 5 | 8 | 8 | 9 | 10 | 55 |\n| Física | 7 | 6 | 4 | 7 | 4 | 3 | 3 | 4 | 38 |\n| Geografia | 3 | 7 | 7 | 4 | 1 | 5 | 4 | 4 | 35 |\n| História | 4 | 7 | 7 | 6 | 4 | 5 | 8 | 2 | 43 |\n| Matemática | 7 | 8 | 9 | 5 | 5 | 9 | 7 | 6 | 56 |\n| Português | 20 | 8 | 11 | 13 | 13 | 15 | 11 | 16 | 107 |\n| Química | 4 | 6 | 5 | 4 | 2 | 2 | 4 | 4 | 31 |\n\n### 4.2. Proporção Anual por Matéria (% sobre questões válidas de cada prova)\n\n> Como a prova de 2023 teve 40 questões (37 válidas) e a quantidade de itens não legíveis varia entre 1 e 5 por edição, o percentual sobre as questões válidas da prova permite comparação proporcional entre anos:\n\n| Matéria | 2017 | 2018 | 2019 | 2020 | 2023 | 2024 | 2025 | 2026 |\n|---| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| Biologia | 8.16% | 12.50% | 10.42% | 11.36% | 21.62% | 17.02% | 19.57% | 21.74% |\n| Física | 14.29% | 12.50% | 8.33% | 15.91% | 10.81% | 6.38% | 6.52% | 8.70% |\n| Geografia | 6.12% | 14.58% | 14.58% | 9.09% | 2.70% | 10.64% | 8.70% | 8.70% |\n| História | 8.16% | 14.58% | 14.58% | 13.64% | 10.81% | 10.64% | 17.39% | 4.35% |\n| Matemática | 14.29% | 16.67% | 18.75% | 11.36% | 13.51% | 19.15% | 15.22% | 13.04% |\n| Português | 40.82% | 16.67% | 22.92% | 29.55% | 35.14% | 31.91% | 23.91% | 34.78% |\n| Química | 8.16% | 12.50% | 10.42% | 9.09% | 5.41% | 4.26% | 8.70% | 8.70% |\n\n### 4.3. Comparação Anual dos Assuntos Mais Frequentes (presentes em ≥ 5 edições)\n\n| Matéria | Assunto Padronizado | 2017 | 2018 | 2019 | 2020 | 2023 | 2024 | 2025 | 2026 | Total |\n|---|---| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |---:|\n| Português | Interpretação de texto | 16 | 2 | 6 | 7 | 11 | 11 | 8 | 12 | 73 |\n| Português | Gramática | 4 | 5 | 5 | 5 | 2 | 2 | 3 | 4 | 30 |\n| História | História Geral | 3 | 3 | 5 | 5 | 3 | 1 | 5 | 2 | 27 |\n| Matemática | Razão e proporção | 4 | 4 | 5 | 2 | 2 | 3 | 3 | 3 | 26 |\n| Química | Química geral | 4 | 6 | 1 | 0 | 2 | 0 | 2 | 3 | 18 |\n| Biologia | Ecologia | 1 | 0 | 0 | 0 | 6 | 4 | 2 | 5 | 18 |\n| História | História do Brasil | 1 | 4 | 2 | 1 | 1 | 4 | 3 | 0 | 16 |\n| Matemática | Geometria | 2 | 3 | 3 | 2 | 0 | 2 | 2 | 1 | 15 |\n| Física | Mecânica | 2 | 3 | 1 | 3 | 1 | 1 | 1 | 1 | 13 |\n| Física | Termologia | 2 | 1 | 1 | 3 | 0 | 1 | 1 | 2 | 11 |\n| Geografia | Geografia física | 1 | 2 | 2 | 0 | 1 | 1 | 0 | 3 | 10 |\n| Geografia | Geografia do Brasil | 0 | 0 | 1 | 1 | 0 | 4 | 3 | 1 | 10 |\n| Biologia | Doenças e parasitoses | 2 | 1 | 2 | 1 | 0 | 1 | 1 | 1 | 9 |\n| Biologia | Zoologia | 0 | 2 | 1 | 1 | 1 | 2 | 0 | 1 | 8 |\n| Biologia | Fisiologia | 1 | 1 | 1 | 2 | 1 | 0 | 0 | 1 | 7 |\n\n## 5. Distribuição de Dificuldade (Questões Válidas)\n\n- **Distribuição global (365 válidas):** `fácil` = 206 (56.44%), `médio` = 155 (42.47%), `difícil` = 4 (1.10%).\n- *Nota:* A questão anulada de 2020 (Matemática / Álgebra, marcada originalmente como `médio`) e as 24 questões `não legível` foram excluídas desta tabela.\n\n| Matéria | Fácil | % Fácil | Médio | % Médio | Difícil | % Difícil | Total Válidas | Anuladas Excluídas |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| Biologia | 33 | 60.00% | 22 | 40.00% | 0 | 0.00% | 55 | 0 |\n| Física | 24 | 63.16% | 14 | 36.84% | 0 | 0.00% | 38 | 0 |\n| Geografia | 17 | 48.57% | 18 | 51.43% | 0 | 0.00% | 35 | 0 |\n| História | 27 | 62.79% | 16 | 37.21% | 0 | 0.00% | 43 | 0 |\n| Matemática | 21 | 37.50% | 34 | 60.71% | 1 | 1.79% | 56 | 1 |\n| Português | 58 | 54.21% | 46 | 42.99% | 3 | 2.80% | 107 | 0 |\n| Química | 26 | 83.87% | 5 | 16.13% | 0 | 0.00% | 31 | 0 |\n\n### 5.1. Assuntos com Ocorrência de Nível `difícil`\n\n- **Matemática — Geometria:** 1 questão(ões) `difícil` de 15 válidas (6.67%).\n- **Português — Gramática:** 3 questão(ões) `difícil` de 30 válidas (10.00%).\n\n## 6. Principais Conclusões Observadas\n\n1. **Predomínio de Português e Matemática:** `Português` (107 válidas; 29.32%) e `Matemática` (56 válidas + 1 anulada; 15.34% das válidas) concentram juntas **44.66%** das questões válidas.\n2. **Núcleo de assuntos presentes em todas as edições (8/8):** **5 assuntos** apareceram em todas as provas analisadas: `Interpretação de texto` (Português, 73), `Gramática` (Português, 30), `História Geral` (História, 27), `Razão e proporção` (Matemática, 26), `Mecânica` (Física, 13). Em 7/8 edições aparecem 4 assuntos: `História do Brasil` (História, 16), `Geometria` (Matemática, 15), `Termologia` (Física, 11), `Doenças e parasitoses` (Biologia, 9).\n3. **Predomínio dos níveis fácil e médio:** 98.90% das questões válidas são `fácil` (56.44%) ou `médio` (42.47%), com apenas **4 questões** classificadas como `difícil` (1 em `Matemática — Geometria`, 3 em `Português — Gramática`).\n4. **Variação anual expressiva mesmo na maior disciplina:** Em `Português`, a quantidade de questões válidas variou de 8 (2018) a 20 (2017), correspondendo a uma amplitude proporcional de 16.67% (2018) a 40.82% (2017) das questões válidas da prova.\n\n## 7. Limitações dos Dados\n\n1. **Lacuna temporal (2021–2022) e apenas 1º semestre:** O conjunto contém 8 provas de 1º semestre (2017–2020 e 2023–2026); não existem dados de 2021, 2022 ou de edições de 2º semestre, impedindo inferências sobre esses períodos.\n2. **Mudança de tamanho da prova em 2023:** A edição de 2023 possui **40 questões**, enquanto as demais 7 edições possuem **50 questões**, exigindo uso de proporções ao comparar anos.\n3. **Impacto das 24 questões `não legível`:** Por dependerem de imagens/mapas/charges/circuitos ausentes, 24 questões (6,15%) não puderam ser classificadas — chegando a 5 questões (10%) em 2020 e 4 questões (8%) em 2025 e 2026. Sua distribuição por matéria é desconhecida.\n4. **Classificação original não auditada questão a questão:** Conforme registrado na Etapa 2, existem casos pontuais como 1 questão de fotossíntese de 2019 sob `Citologia` (em vez de `Metabolismo energético`) e sobreposição entre `Geografia do Brasil` e eixos temáticos (`Geografia física` / `Geografia humana`).\n5. **Subjetividade da coluna `dificuldade`:** Os rótulos (`fácil`, `médio`, `difícil`) provêm da classificação prévia nos CSVs originais e não de métricas empíricas de desempenho dos candidatos.\n"};
+
+    const SUBJECT_COLORS = {
+      "Português": "#2563eb",
+      "Matemática": "#dc2626",
+      "Biologia": "#059669",
+      "História": "#d97706",
+      "Física": "#7c3aed",
+      "Geografia": "#0891b2",
+      "Química": "#db2777"
+    };
+
+    const SUBJECT_BADGE_BG = {
+      "Português": "rgba(37, 99, 235, 0.14)",
+      "Matemática": "rgba(220, 38, 38, 0.14)",
+      "Biologia": "rgba(5, 150, 105, 0.14)",
+      "História": "rgba(217, 119, 6, 0.14)",
+      "Física": "rgba(124, 58, 237, 0.14)",
+      "Geografia": "rgba(8, 145, 178, 0.14)",
+      "Química": "rgba(219, 39, 119, 0.14)"
+    };
+
+    const DIFF_COLORS = {
+      "fácil": "#16a34a",
+      "médio": "#d97706",
+      "difícil": "#dc2626"
+    };
+
+    const state = {
+      year: "ALL",
+      materia: "ALL",
+      search: "",
+      mode: "count", // "count" | "pct"
+      sortCol: "validas",
+      sortDir: "desc"
+    };
+
+    function normalizeStr(s) {
+      return (s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatPct(num) {
+      return num.toFixed(2).replace(".", ",") + "%";
+    }
+
+    function sum(arr, fn) {
+      return arr.reduce((acc, x) => acc + fn(x), 0);
+    }
+
+    // Construir mapa rápido de frequência por assunto com contagem anual e total
+    const topicByKey = new Map();
+    for (const row of DATA.frequencia_por_ano) {
+      topicByKey.set(`${row.materia}|||${row.assunto_padronizado}`, {
+        materia: row.materia,
+        assunto_padronizado: row.assunto_padronizado,
+        por_ano: row.por_ano,
+        total_validas: row.total_geral,
+        anos_presentes: row.anos_presentes
+      });
+    }
+    for (const a of DATA.frequencia_assuntos) {
+      const k = `${a.materia}|||${a.assunto_padronizado}`;
+      const existing = topicByKey.get(k);
+      if (existing) {
+        existing.questoes_anuladas = a.questoes_anuladas;
+        existing.anos_lista = a.anos_lista;
+        existing.recorrencia_pct = a.recorrencia_pct;
+      }
+    }
+
+    const ALL_TOPICS = Array.from(topicByKey.values());
+    const YEARS = DATA.meta.years;
+    const CURRICULAR_MATERIAS = DATA.frequencia_materias.map(m => m.materia);
+
+    function topicMatchesSearch(topic, searchNorm) {
+      if (!searchNorm) return true;
+      return (
+        normalizeStr(topic.assunto_padronizado).includes(searchNorm) ||
+        normalizeStr(topic.materia).includes(searchNorm)
+      );
+    }
+
+    function getTopicValidCountForYear(topic, year) {
+      if (year === "ALL") return topic.total_validas;
+      return topic.por_ano[year] || 0;
+    }
+
+    function getTopicAnnulledForYear(topic, year) {
+      const ann = DATA.meta.annulled_detail;
+      if (topic.materia === ann.materia && topic.assunto_padronizado === ann.assunto_padronizado) {
+        if (year === "ALL" || year === ann.ano) return 1;
+      }
+      return 0;
+    }
+
+    // Tooltip helpers
+    const tooltipEl = document.getElementById("tooltip");
+    function showTooltip(evt, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.style.display = "block";
+      const pad = 14;
+      const rect = tooltipEl.getBoundingClientRect();
+      let left = evt.clientX + pad;
+      let top = evt.clientY + pad;
+      if (left + rect.width > window.innerWidth - 8) left = evt.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 8) top = evt.clientY - rect.height - pad;
+      tooltipEl.style.left = left + "px";
+      tooltipEl.style.top = top + "px";
+    }
+    function hideTooltip() {
+      tooltipEl.style.display = "none";
+    }
+
+    function initControls() {
+      const yearSel = document.getElementById("filter-year");
+      for (const y of YEARS) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y === "2023" ? "2023 (40 questões)" : `${y} (50 questões)`;
+        yearSel.appendChild(opt);
+      }
+
+      const matSel = document.getElementById("filter-materia");
+      const yearChartMatSel = document.getElementById("year-chart-materia");
+      for (const m of CURRICULAR_MATERIAS) {
+        const opt1 = document.createElement("option");
+        opt1.value = m;
+        opt1.textContent = m;
+        matSel.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = m;
+        opt2.textContent = m;
+        yearChartMatSel.appendChild(opt2);
+      }
+
+      yearSel.addEventListener("change", () => {
+        state.year = yearSel.value;
+        renderAll();
+      });
+
+      matSel.addEventListener("change", () => {
+        state.materia = matSel.value;
+        yearChartMatSel.value = state.materia;
+        renderAll();
+      });
+
+      yearChartMatSel.addEventListener("change", () => {
+        state.materia = yearChartMatSel.value;
+        matSel.value = state.materia;
+        renderAll();
+      });
+
+      const searchEl = document.getElementById("filter-search");
+      searchEl.addEventListener("input", () => {
+        state.search = searchEl.value;
+        renderAll();
+      });
+
+      document.getElementById("mode-count").addEventListener("click", () => setMode("count"));
+      document.getElementById("mode-pct").addEventListener("click", () => setMode("pct"));
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        state.year = "ALL";
+        state.materia = "ALL";
+        state.search = "";
+        state.mode = "count";
+        yearSel.value = "ALL";
+        matSel.value = "ALL";
+        yearChartMatSel.value = "ALL";
+        searchEl.value = "";
+        setMode("count", false);
+        renderAll();
+      });
+
+      document.querySelectorAll("thead th.sortable").forEach(th => {
+        th.addEventListener("click", () => {
+          const col = th.dataset.sort;
+          if (state.sortCol === col) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortCol = col;
+            state.sortDir = (col === "materia" || col === "assunto_padronizado") ? "asc" : "desc";
+          }
+          renderAssuntosTable();
+        });
+      });
+
+      // Theme toggle
+      const themeBtn = document.getElementById("btn-theme");
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeBtn.textContent = theme === "dark" ? "Tema: Escuro" : "Tema: Claro";
+        try { localStorage.setItem("etec_dash_theme", theme); } catch (_) {}
+      }
+      try {
+        const saved = localStorage.getItem("etec_dash_theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (_) {}
+      themeBtn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    }
+
+    function setMode(mode, shouldRender = true) {
+      state.mode = mode;
+      document.getElementById("mode-count").classList.toggle("active", mode === "count");
+      document.getElementById("mode-pct").classList.toggle("active", mode === "pct");
+      if (shouldRender) renderAll();
+    }
+
+    function computeFilteredContext() {
+      const searchNorm = normalizeStr(state.search);
+
+      // Tópicos que atendem matéria e pesquisa (independente de ano)
+      const topicsByMatSearch = ALL_TOPICS.filter(t => {
+        if (state.materia !== "ALL" && t.materia !== state.materia) return false;
+        return topicMatchesSearch(t, searchNorm);
+      });
+
+      // Tópicos com ocorrência (válida ou anulada) no filtro atual (incluindo ano)
+      const activeTopics = topicsByMatSearch
+        .map(t => {
+          const validas = getTopicValidCountForYear(t, state.year);
+          const anuladas = getTopicAnnulledForYear(t, state.year);
+          return { ...t, validas_filtradas: validas, anuladas_filtradas: anuladas };
+        })
+        .filter(t => t.validas_filtradas > 0 || t.anuladas_filtradas > 0);
+
+      // Denominador de válidas do ano (ou global) considerando apenas pesquisa (para o gráfico de matérias)
+      const topicsYearSearch = ALL_TOPICS
+        .filter(t => topicMatchesSearch(t, searchNorm))
+        .map(t => ({
+          ...t,
+          validas_filtradas: getTopicValidCountForYear(t, state.year),
+          anuladas_filtradas: getTopicAnnulledForYear(t, state.year)
+        }));
+
+      const validInSelection = sum(activeTopics, t => t.validas_filtradas);
+      const annulledInSelection = sum(activeTopics, t => t.anuladas_filtradas);
+
+      // Não legíveis no filtro de ano (só aplicável quando não há filtro por matéria/assunto)
+      const hasContentFilter = state.materia !== "ALL" || searchNorm !== "";
+      const illegibleForYear = state.year === "ALL"
+        ? DATA.meta.questoes_nao_legiveis
+        : (DATA.nao_legiveis_por_ano[state.year] || 0);
+
+      const annulledForYear = state.year === "ALL"
+        ? DATA.meta.questoes_anuladas
+        : (DATA.anuladas_por_ano[state.year] || 0);
+
+      const validForYearAll = sum(ALL_TOPICS, t => getTopicValidCountForYear(t, state.year));
+      const totalExamForYear = validForYearAll + annulledForYear + illegibleForYear;
+
+      return {
+        searchNorm,
+        hasContentFilter,
+        topicsByMatSearch,
+        activeTopics,
+        topicsYearSearch,
+        validInSelection,
+        annulledInSelection,
+        illegibleForYear,
+        annulledForYear,
+        validForYearAll,
+        totalExamForYear
+      };
+    }
+
+    function renderKPIs(ctx) {
+      const totalLabel = document.getElementById("kpi-total-label");
+      const totalVal = document.getElementById("kpi-total");
+      const totalSub = document.getElementById("kpi-total-sub");
+
+      if (!ctx.hasContentFilter) {
+        totalLabel.textContent = state.year === "ALL" ? "Total de questões" : `Total em ${state.year}`;
+        totalVal.textContent = ctx.totalExamForYear;
+        totalSub.textContent = state.year === "ALL"
+          ? "8 edições de 1º semestre"
+          : (state.year === "2023" ? "Edição reduzida (40 questões)" : "Edição padrão (50 questões)");
+      } else {
+        totalLabel.textContent = "Classificadas no filtro";
+        totalVal.textContent = ctx.validInSelection + ctx.annulledInSelection;
+        totalSub.textContent = "Não legíveis contabilizadas à parte";
+      }
+
+      document.getElementById("kpi-valid").textContent = ctx.validInSelection;
+      const validShare = ctx.validForYearAll > 0 ? (ctx.validInSelection / ctx.validForYearAll) * 100 : 0;
+      document.getElementById("kpi-valid-sub").textContent = ctx.hasContentFilter
+        ? `${formatPct(validShare)} das ${ctx.validForYearAll} válidas ${state.year === "ALL" ? "totais" : "de " + state.year}`
+        : `${formatPct((ctx.validInSelection / ctx.totalExamForYear) * 100)} do total ${state.year === "ALL" ? "geral" : "da edição"}`;
+
+      document.getElementById("kpi-annulled").textContent = ctx.annulledInSelection;
+      document.getElementById("kpi-annulled-sub").textContent = ctx.annulledInSelection > 0
+        ? DATA.meta.annulled_detail.descricao
+        : "Nenhuma no recorte atual";
+
+      if (!ctx.hasContentFilter) {
+        document.getElementById("kpi-illegible").textContent = ctx.illegibleForYear;
+        document.getElementById("kpi-illegible-sub").textContent = `${formatPct((ctx.illegibleForYear / ctx.totalExamForYear) * 100)} (separadas das válidas)`;
+      } else {
+        document.getElementById("kpi-illegible").textContent = "N/A";
+        document.getElementById("kpi-illegible-sub").textContent = `${ctx.illegibleForYear} no recorte anual (sem matéria)`;
+      }
+
+      const activeMats = new Set(ctx.activeTopics.map(t => t.materia));
+      document.getElementById("kpi-materias").textContent = activeMats.size;
+      document.getElementById("kpi-materias-sub").textContent = `de ${DATA.meta.qtd_materias} matérias curriculares`;
+
+      document.getElementById("kpi-assuntos").textContent = ctx.activeTopics.length;
+      document.getElementById("kpi-assuntos-sub").textContent = `de ${DATA.meta.qtd_assuntos} assuntos padronizados`;
+
+      // Status da barra de filtros
+      const parts = [];
+      parts.push(`Ano: <strong>${state.year === "ALL" ? "Todos (2017–2026)" : state.year}</strong>`);
+      parts.push(`Matéria: <strong>${state.materia === "ALL" ? "Todas" : escapeHtml(state.materia)}</strong>`);
+      if (state.search.trim()) parts.push(`Busca: <strong>"${escapeHtml(state.search.trim())}"</strong>`);
+      parts.push(`Exibição: <strong>${state.mode === "count" ? "Quantidade" : "Porcentagem (%)"}</strong>`);
+      document.getElementById("filter-status").innerHTML = `
+        <span>Filtros ativos — ${parts.join(" · ")}</span>
+        <span>Base curricular válida no recorte: <strong>${ctx.validInSelection}</strong> questões</span>
+      `;
+    }
+
+    function renderMateriasChart(ctx) {
+      const container = document.getElementById("chart-materias");
+      const matSel = document.getElementById("filter-materia");
+      const yearChartMatSel = document.getElementById("year-chart-materia");
+
+      // Somar questões válidas e anuladas por matéria no filtro de ano + pesquisa
+      const byMat = CURRICULAR_MATERIAS.map(m => {
+        const items = ctx.topicsYearSearch.filter(t => t.materia === m);
+        const validas = sum(items, t => t.validas_filtradas);
+        const anuladas = sum(items, t => t.anuladas_filtradas);
+        return { materia: m, validas, anuladas };
+      });
+
+      const totalValidAllMats = sum(byMat, d => d.validas);
+      const sorted = byMat
+        .filter(d => d.validas > 0 || d.anuladas > 0 || !ctx.searchNorm)
+        .sort((a, b) => b.validas - a.validas || a.materia.localeCompare(b.materia, "pt-BR"));
+
+      if (sorted.length === 0 || totalValidAllMats === 0 && sum(sorted, d => d.anuladas) === 0) {
+        container.innerHTML = `<div class="empty-state">Nenhuma matéria encontrada para os filtros aplicados.</div>`;
+        document.getElementById("materias-callout").textContent = "Sem registros correspondentes ao filtro.";
+        return;
+      }
+
+      const width = 620;
+      const rowH = 38;
+      const margin = { top: 8, right: 92, bottom: 18, left: 108 };
+      const height = margin.top + margin.bottom + sorted.length * rowH;
+      const plotW = width - margin.left - margin.right;
+
+      const maxVal = state.mode === "count"
+        ? Math.max(...sorted.map(d => d.validas), 1)
+        : Math.max(...sorted.map(d => totalValidAllMats > 0 ? (d.validas / totalValidAllMats) * 100 : 0), 1);
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Gráfico de frequência por matéria">`;
+
+      // Linhas de grade verticais
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const x = margin.left + (plotW * i) / ticks;
+        svg += `<line x1="${x}" y1="${margin.top}" x2="${x}" y2="${height - margin.bottom}" class="svg-grid" />`;
+      }
+
+      sorted.forEach((d, idx) => {
+        const y = margin.top + idx * rowH;
+        const pctVal = totalValidAllMats > 0 ? (d.validas / totalValidAllMats) * 100 : 0;
+        const metric = state.mode === "count" ? d.validas : pctVal;
+        const barW = Math.max(0, (metric / maxVal) * plotW);
+        const isDimmed = state.materia !== "ALL" && state.materia !== d.materia;
+        const color = SUBJECT_COLORS[d.materia] || "#2563eb";
+        const labelVal = state.mode === "count"
+          ? `${d.validas} (${formatPct(pctVal)})`
+          : `${formatPct(pctVal)} (${d.validas})`;
+
+        svg += `
+          <g class="bar-interactive mat-bar" data-materia="${escapeHtml(d.materia)}" style="opacity: ${isDimmed ? 0.32 : 1};">
+            <text x="${margin.left - 10}" y="${y + 20}" text-anchor="end" font-size="13" font-weight="600">${escapeHtml(d.materia)}</text>
+            <rect x="${margin.left}" y="${y + 6}" width="${barW}" height="22" rx="5" fill="${color}"></rect>
+            <text x="${margin.left + barW + 8}" y="${y + 21}" font-size="12" class="svg-muted" font-weight="600">${labelVal}</text>
+          </g>
+        `;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+
+      container.querySelectorAll(".mat-bar").forEach(el => {
+        const mat = el.dataset.materia;
+        const info = sorted.find(s => s.materia === mat);
+        const pctVal = totalValidAllMats > 0 ? (info.validas / totalValidAllMats) * 100 : 0;
+        el.addEventListener("mousemove", evt => {
+          showTooltip(
+            evt,
+            `<strong>${escapeHtml(mat)}</strong><br/>Válidas: ${info.validas} (${formatPct(pctVal)})<br/>Anuladas (separado): ${info.anuladas}<br/><em>Clique para filtrar/alternar</em>`
+          );
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("click", () => {
+          state.materia = state.materia === mat ? "ALL" : mat;
+          matSel.value = state.materia;
+          yearChartMatSel.value = state.materia;
+          renderAll();
+        });
+      });
+
+      const subScope = state.year === "ALL" ? "nas 8 provas" : `em ${state.year}`;
+      document.getElementById("materias-subtitle").textContent =
+        `Ordenação decrescente sobre ${totalValidAllMats} questões válidas ${subScope}. Clique em uma barra para filtrar.`;
+
+      document.getElementById("materias-callout").innerHTML =
+        `<strong>Separação de status:</strong> Questões anuladas (${ctx.annulledForYear} ${subScope}: ${ctx.annulledForYear ? DATA.meta.annulled_detail.descricao : "nenhuma"}) e não legíveis (${ctx.illegibleForYear} ${subScope}) não entram nos percentuais curriculares acima.`;
+    }
+
+    function renderDificuldade(ctx) {
+      const container = document.getElementById("chart-dificuldade");
+      const warnYearEl = document.getElementById("dificuldade-year-warning");
+
+      if (state.year !== "ALL") {
+        warnYearEl.style.display = "block";
+        warnYearEl.innerHTML =
+          `<strong>Limitação de granularidade anual:</strong> O arquivo <code>resultados/dificuldade.csv</code> agrega os níveis de dificuldade para todo o período (2017–2026) sem quebra por ano. Os valores abaixo refletem o período completo para a matéria/assunto selecionado.`;
+      } else {
+        warnYearEl.style.display = "none";
+      }
+
+      // Selecionar linhas de dificuldade de acordo com matéria e busca
+      let rowsToShow = [];
+      let summary = { facil: 0, medio: 0, dificil: 0, total: 0, anuladas: 0 };
+
+      if (ctx.searchNorm) {
+        rowsToShow = DATA.dificuldade.filter(r =>
+          r.nivel === "assunto" &&
+          (state.materia === "ALL" || r.materia === state.materia) &&
+          (normalizeStr(r.assunto_padronizado).includes(ctx.searchNorm) || normalizeStr(r.materia).includes(ctx.searchNorm))
+        );
+      } else if (state.materia !== "ALL") {
+        rowsToShow = DATA.dificuldade.filter(r => r.nivel === "assunto" && r.materia === state.materia);
+      } else {
+        rowsToShow = DATA.dificuldade.filter(r => r.nivel === "materia");
+      }
+
+      rowsToShow = [...rowsToShow].sort((a, b) => b.total_validas - a.total_validas);
+
+      summary.facil = sum(rowsToShow, r => r.facil);
+      summary.medio = sum(rowsToShow, r => r.medio);
+      summary.dificil = sum(rowsToShow, r => r.dificil);
+      summary.total = sum(rowsToShow, r => r.total_validas);
+      summary.anuladas = sum(rowsToShow, r => r.questoes_anuladas_excluidas);
+
+      if (rowsToShow.length === 0 || summary.total === 0) {
+        container.innerHTML = `<div class="empty-state">Sem dados de dificuldade para os filtros aplicados.</div>`;
+        return;
+      }
+
+      // Limitar exibição detalhada no SVG a 10 barras principais para manter legibilidade
+      const displayRows = rowsToShow.slice(0, 10);
+      const width = 620;
+      const barH = 34;
+      const headerH = 54;
+      const margin = { top: headerH, right: 78, bottom: 26, left: 155 };
+      const height = margin.top + margin.bottom + displayRows.length * barH;
+      const plotW = width - margin.left - margin.right;
+
+      const fPct = (summary.facil / summary.total) * 100;
+      const mPct = (summary.medio / summary.total) * 100;
+      const dPct = (summary.dificil / summary.total) * 100;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Gráfico de distribuição de dificuldade">`;
+
+      // Resumo no topo do gráfico
+      svg += `<text x="0" y="16" font-size="12.5" font-weight="700">Resumo do recorte (${summary.total} válidas${summary.anuladas ? `, ${summary.anuladas} anulada excluída` : ""}):</text>`;
+      svg += `
+        <g transform="translate(0, 26)">
+          <rect x="0" y="0" width="11" height="11" rx="2" fill="${DIFF_COLORS["fácil"]}" />
+          <text x="16" y="10" font-size="12" class="svg-muted">Fácil: ${summary.facil} (${formatPct(fPct)})</text>
+          <rect x="175" y="0" width="11" height="11" rx="2" fill="${DIFF_COLORS["médio"]}" />
+          <text x="191" y="10" font-size="12" class="svg-muted">Médio: ${summary.medio} (${formatPct(mPct)})</text>
+          <rect x="355" y="0" width="11" height="11" rx="2" fill="${DIFF_COLORS["difícil"]}" />
+          <text x="371" y="10" font-size="12" class="svg-muted">Difícil: ${summary.dificil} (${formatPct(dPct)})</text>
+        </g>
+      `;
+
+      const maxRowTotal = Math.max(...displayRows.map(r => r.total_validas), 1);
+
+      displayRows.forEach((r, idx) => {
+        const y = margin.top + idx * barH;
+        const label = r.nivel === "materia" ? r.materia : r.assunto_padronizado;
+        const shortLabel = label.length > 22 ? label.slice(0, 20) + "…" : label;
+
+        const rowScale = state.mode === "pct" ? plotW : (r.total_validas / maxRowTotal) * plotW;
+        const wF = (r.facil / r.total_validas) * rowScale;
+        const wM = (r.medio / r.total_validas) * rowScale;
+        const wD = (r.dificil / r.total_validas) * rowScale;
+
+        const rightText = state.mode === "pct"
+          ? `F ${r.pct_facil.toFixed(0)}% · M ${r.pct_medio.toFixed(0)}%`
+          : `${r.total_validas} (${r.facil}/${r.medio}/${r.dificil})`;
+
+        svg += `
+          <g class="diff-row" data-idx="${idx}" style="cursor: default;">
+            <text x="${margin.left - 8}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="600">${escapeHtml(shortLabel)}</text>
+            <rect x="${margin.left}" y="${y + 5}" width="${wF}" height="18" fill="${DIFF_COLORS["fácil"]}" />
+            <rect x="${margin.left + wF}" y="${y + 5}" width="${wM}" height="18" fill="${DIFF_COLORS["médio"]}" />
+            <rect x="${margin.left + wF + wM}" y="${y + 5}" width="${wD}" height="18" fill="${DIFF_COLORS["difícil"]}" />
+            <text x="${margin.left + rowScale + 7}" y="${y + 18}" font-size="11.5" class="svg-muted">${rightText}</text>
+          </g>
+        `;
+      });
+
+      if (rowsToShow.length > 10) {
+        svg += `<text x="${margin.left}" y="${height - 6}" font-size="11.5" class="svg-muted">Exibindo os 10 itens mais frequentes de ${rowsToShow.length} correspondentes.</text>`;
+      }
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+
+      container.querySelectorAll(".diff-row").forEach(el => {
+        const r = displayRows[Number(el.dataset.idx)];
+        const title = r.nivel === "materia" ? r.materia : `${r.materia} — ${r.assunto_padronizado}`;
+        el.addEventListener("mousemove", evt => {
+          showTooltip(
+            evt,
+            `<strong>${escapeHtml(title)}</strong><br/>` +
+            `Fácil: ${r.facil} (${formatPct(r.pct_facil)})<br/>` +
+            `Médio: ${r.medio} (${formatPct(r.pct_medio)})<br/>` +
+            `Difícil: ${r.dificil} (${formatPct(r.pct_dificil)})<br/>` +
+            `Total válidas: ${r.total_validas}` +
+            (r.questoes_anuladas_excluidas ? `<br/>Anuladas excluídas: ${r.questoes_anuladas_excluidas}` : "")
+          );
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderAnosChart(ctx) {
+      const container = document.getElementById("chart-anos");
+      const legendEl = document.getElementById("legend-anos");
+      const calloutEl = document.getElementById("anos-callout");
+
+      const width = 1040;
+      const height = 340;
+      const margin = { top: 28, right: 24, bottom: 56, left: 54 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+
+      const yearTotalsValid = YEARS.map(y => sum(ALL_TOPICS, t => t.por_ano[y] || 0));
+
+      const isSingleSeries = state.materia !== "ALL" || ctx.searchNorm !== "";
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Gráfico comparativo por ano">`;
+
+      if (!isSingleSeries) {
+        // Gráfico empilhado das 7 matérias por ano
+        const maxY = state.mode === "pct" ? 100 : 50;
+        const ticks = state.mode === "pct" ? [0, 25, 50, 75, 100] : [0, 10, 20, 30, 40, 50];
+
+        for (const tk of ticks) {
+          const yPos = margin.top + plotH - (tk / maxY) * plotH;
+          svg += `<line x1="${margin.left}" y1="${yPos}" x2="${width - margin.right}" y2="${yPos}" class="svg-grid" />`;
+          svg += `<text x="${margin.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="11.5" class="svg-muted">${state.mode === "pct" ? tk + "%" : tk}</text>`;
+        }
+
+        const slotW = plotW / YEARS.length;
+        const barW = Math.min(62, slotW * 0.56);
+        const orderMats = [...CURRICULAR_MATERIAS].reverse();
+
+        YEARS.forEach((y, yIdx) => {
+          const cx = margin.left + yIdx * slotW + slotW / 2;
+          const x = cx - barW / 2;
+          const dimYear = state.year !== "ALL" && state.year !== y;
+          let accHeight = 0;
+
+          orderMats.forEach(mat => {
+            const cnt = sum(ALL_TOPICS.filter(t => t.materia === mat), t => t.por_ano[y] || 0);
+            const val = state.mode === "pct" ? (cnt / yearTotalsValid[yIdx]) * 100 : cnt;
+            const segH = (val / maxY) * plotH;
+            const yTop = margin.top + plotH - accHeight - segH;
+            accHeight += segH;
+
+            if (cnt > 0) {
+              svg += `<rect class="yr-seg bar-interactive" data-year="${y}" data-materia="${escapeHtml(mat)}" data-cnt="${cnt}" data-pct="${((cnt / yearTotalsValid[yIdx]) * 100).toFixed(2)}" x="${x}" y="${yTop}" width="${barW}" height="${segH}" fill="${SUBJECT_COLORS[mat]}" style="opacity:${dimYear ? 0.3 : 0.94};" />`;
+            }
+          });
+
+          const topLabel = state.mode === "pct" ? "100%" : `${yearTotalsValid[yIdx]} vál.`;
+          svg += `<text x="${cx}" y="${margin.top + plotH - accHeight - 7}" text-anchor="middle" font-size="11.5" font-weight="700">${topLabel}</text>`;
+
+          const examCap = y === "2023" ? "40 q." : "50 q.";
+          svg += `<text x="${cx}" y="${margin.top + plotH + 19}" text-anchor="middle" font-size="13" font-weight="${state.year === y ? "800" : "600"}">${y}${y === "2023" ? "*" : ""}</text>`;
+          svg += `<text x="${cx}" y="${margin.top + plotH + 35}" text-anchor="middle" font-size="11" class="svg-muted">${examCap} (${DATA.nao_legiveis_por_ano[y]} n.leg.)</text>`;
+        });
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+
+        legendEl.innerHTML = CURRICULAR_MATERIAS.map(m =>
+          `<span class="legend-item"><span class="swatch" style="background:${SUBJECT_COLORS[m]}"></span>${escapeHtml(m)}</span>`
+        ).join("");
+
+        container.querySelectorAll(".yr-seg").forEach(el => {
+          el.addEventListener("mousemove", evt => {
+            const y = el.dataset.year;
+            const mat = el.dataset.materia;
+            const cnt = el.dataset.cnt;
+            const p = Number(el.dataset.pct);
+            showTooltip(
+              evt,
+              `<strong>${escapeHtml(mat)} — ${y}</strong><br/>Questões válidas: ${cnt}<br/>Proporção na edição: ${formatPct(p)}<br/>Não legíveis em ${y}: ${DATA.nao_legiveis_por_ano[y]} · Anuladas: ${DATA.anuladas_por_ano[y]}`
+            );
+          });
+          el.addEventListener("mouseleave", hideTooltip);
+        });
+      } else {
+        // Série única (matéria selecionada e/ou busca por assunto)
+        const series = YEARS.map((y, idx) => {
+          const valid = sum(ctx.topicsByMatSearch, t => t.por_ano[y] || 0);
+          const pctVal = yearTotalsValid[idx] > 0 ? (valid / yearTotalsValid[idx]) * 100 : 0;
+          return { year: y, valid, pctVal, yearValidDenom: yearTotalsValid[idx] };
+        });
+
+        const rawMax = state.mode === "pct"
+          ? Math.max(...series.map(s => s.pctVal), 5)
+          : Math.max(...series.map(s => s.valid), 2);
+        const maxY = state.mode === "pct" ? Math.ceil(rawMax / 10) * 10 : Math.ceil(rawMax * 1.15);
+
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const val = (maxY * i) / ticks;
+          const yPos = margin.top + plotH - (val / maxY) * plotH;
+          svg += `<line x1="${margin.left}" y1="${yPos}" x2="${width - margin.right}" y2="${yPos}" class="svg-grid" />`;
+          svg += `<text x="${margin.left - 8}" y="${yPos + 4}" text-anchor="end" font-size="11.5" class="svg-muted">${state.mode === "pct" ? val.toFixed(0) + "%" : val.toFixed(0)}</text>`;
+        }
+
+        const slotW = plotW / YEARS.length;
+        const barW = Math.min(54, slotW * 0.48);
+        const accentColor = state.materia !== "ALL" ? (SUBJECT_COLORS[state.materia] || "#2563eb") : "#2563eb";
+        const points = [];
+
+        series.forEach((s, idx) => {
+          const cx = margin.left + idx * slotW + slotW / 2;
+          const val = state.mode === "pct" ? s.pctVal : s.valid;
+          const barH = (val / maxY) * plotH;
+          const yTop = margin.top + plotH - barH;
+          const dimYear = state.year !== "ALL" && state.year !== s.year;
+          points.push({ cx, cy: yTop });
+
+          svg += `<rect class="yr-single-bar bar-interactive" data-idx="${idx}" x="${cx - barW / 2}" y="${yTop}" width="${barW}" height="${barH}" rx="5" fill="${accentColor}" style="opacity:${dimYear ? 0.28 : 0.85};" />`;
+          const valLabel = state.mode === "pct" ? formatPct(s.pctVal) : String(s.valid);
+          svg += `<text x="${cx}" y="${yTop - 8}" text-anchor="middle" font-size="12" font-weight="700">${valLabel}</text>`;
+          const examCap = s.year === "2023" ? "40 q. (37 vál.)" : `50 q. (${s.yearValidDenom} vál.)`;
+          svg += `<text x="${cx}" y="${margin.top + plotH + 19}" text-anchor="middle" font-size="13" font-weight="${state.year === s.year ? "800" : "600"}">${s.year}${s.year === "2023" ? "*" : ""}</text>`;
+          svg += `<text x="${cx}" y="${margin.top + plotH + 35}" text-anchor="middle" font-size="10.5" class="svg-muted">${examCap}</text>`;
+        });
+
+        // Linha conectando os topos para leitura histórica
+        const poly = points.map(p => `${p.cx},${p.cy}`).join(" ");
+        svg += `<polyline fill="none" stroke="${accentColor}" stroke-width="2.5" stroke-opacity="0.9" points="${poly}" />`;
+        points.forEach(p => {
+          svg += `<circle cx="${p.cx}" cy="${p.cy}" r="4.5" fill="${accentColor}" stroke="#ffffff" stroke-width="1.5" />`;
+        });
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+
+        const desc = state.materia !== "ALL" ? state.materia : "Assuntos filtrados pela pesquisa";
+        legendEl.innerHTML = `<span class="legend-item"><span class="swatch" style="background:${accentColor}"></span>${escapeHtml(desc)} (${state.mode === "pct" ? "% sobre questões válidas da edição" : "quantidade de questões válidas"})</span>`;
+
+        container.querySelectorAll(".yr-single-bar").forEach(el => {
+          const s = series[Number(el.dataset.idx)];
+          el.addEventListener("mousemove", evt => {
+            showTooltip(
+              evt,
+              `<strong>${escapeHtml(desc)} — ${s.year}</strong><br/>Questões válidas: ${s.valid} de ${s.yearValidDenom} válidas da prova (${formatPct(s.pctVal)})`
+            );
+          });
+          el.addEventListener("mouseleave", hideTooltip);
+        });
+      }
+
+      calloutEl.innerHTML =
+        `<strong>Atenção metodológica:</strong> *A edição de <strong>2023</strong> teve 40 questões (37 válidas), enquanto as demais tiveram 50 questões. Use o modo <em>Porcentagem (%)</em> para comparar proporções entre edições. A frequência histórica descreve ocorrências passadas e não garante previsão de provas futuras.`;
+    }
+
+    function renderAssuntosTable() {
+      const ctx = computeFilteredContext();
+      const tbody = document.getElementById("tbody-assuntos");
+      const badge = document.getElementById("assuntos-count-badge");
+
+      const totalValidDenom = ctx.validInSelection > 0 ? ctx.validInSelection : 1;
+
+      const rows = ctx.activeTopics.map(t => {
+        const pctLocal = ctx.validInSelection > 0 ? (t.validas_filtradas / totalValidDenom) * 100 : 0;
+        return {
+          ...t,
+          pct_local: pctLocal
+        };
+      });
+
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        let va, vb;
+        switch (state.sortCol) {
+          case "materia":
+            return dir * a.materia.localeCompare(b.materia, "pt-BR");
+          case "assunto_padronizado":
+            return dir * a.assunto_padronizado.localeCompare(b.assunto_padronizado, "pt-BR");
+          case "validas":
+            va = a.validas_filtradas; vb = b.validas_filtradas;
+            break;
+          case "pct":
+            va = a.pct_local; vb = b.pct_local;
+            break;
+          case "anuladas":
+            va = a.anuladas_filtradas; vb = b.anuladas_filtradas;
+            break;
+          case "anos_presentes":
+          case "recorrencia_pct":
+            va = a.anos_presentes; vb = b.anos_presentes;
+            break;
+          default:
+            va = a.validas_filtradas; vb = b.validas_filtradas;
+        }
+        if (va !== vb) return dir * (va - vb);
+        return b.anos_presentes - a.anos_presentes || a.assunto_padronizado.localeCompare(b.assunto_padronizado, "pt-BR");
+      });
+
+      // Atualizar indicadores de ordenação nos cabeçalhos
+      document.querySelectorAll("thead th.sortable").forEach(th => {
+        const ind = th.querySelector(".sort-ind");
+        if (th.dataset.sort === state.sortCol) {
+          ind.textContent = state.sortDir === "asc" ? "▲" : "▼";
+        } else {
+          ind.textContent = "";
+        }
+      });
+
+      badge.textContent = `Exibindo ${rows.length} de ${DATA.meta.qtd_assuntos} assuntos`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Nenhum assunto encontrado para os filtros aplicados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const bg = SUBJECT_BADGE_BG[r.materia] || "var(--surface-alt)";
+        const color = SUBJECT_COLORS[r.materia] || "var(--text)";
+        const dots = YEARS.map(y => {
+          const hit = (r.por_ano[y] || 0) > 0;
+          const shortY = y.slice(2);
+          return `<span class="year-dot ${hit ? "hit" : ""}" title="${y}: ${r.por_ano[y] || 0} válida(s)">${shortY}</span>`;
+        }).join("");
+
+        return `
+          <tr>
+            <td class="num">${idx + 1}</td>
+            <td><span class="badge" style="background:${bg}; color:${color};">${escapeHtml(r.materia)}</span></td>
+            <td><strong>${escapeHtml(r.assunto_padronizado)}</strong></td>
+            <td class="num"><strong>${r.validas_filtradas}</strong></td>
+            <td class="num">${formatPct(r.pct_local)}</td>
+            <td class="num">${r.anuladas_filtradas}</td>
+            <td><div class="year-dots">${dots}</div></td>
+            <td class="num">${r.anos_presentes}/8 (${formatPct(r.recorrencia_pct)})</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderRelatorioSection() {
+      const md = DATA.relatorio_md;
+      document.getElementById("raw-report-pre").textContent = md;
+
+      function extractNumberedItems(sectionHeading) {
+        const start = md.indexOf(sectionHeading);
+        if (start === -1) return [];
+        const rest = md.slice(start + sectionHeading.length);
+        const nextH2 = rest.search(/\n## /);
+        const block = nextH2 === -1 ? rest : rest.slice(0, nextH2);
+        return block
+          .split("\n")
+          .map(l => l.trim())
+          .filter(l => /^\d+\.\s+/.test(l))
+          .map(l => l.replace(/^\d+\.\s+/, "")
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>"));
+      }
+
+      const conclusions = extractNumberedItems("## 6. Principais Conclusões Observadas");
+      const limitations = extractNumberedItems("## 7. Limitações dos Dados");
+
+      document.getElementById("report-conclusions").innerHTML =
+        conclusions.map(c => `<li>${c}</li>`).join("");
+      document.getElementById("report-limitations").innerHTML =
+        limitations.map(l => `<li>${l}</li>`).join("");
+
+      const editionRows = YEARS.map(y => {
+        const valid = sum(ALL_TOPICS, t => t.por_ano[y] || 0);
+        const ann = DATA.anuladas_por_ano[y] || 0;
+        const ileg = DATA.nao_legiveis_por_ano[y] || 0;
+        const tot = valid + ann + ileg;
+        return `<tr><td><strong>${y}</strong></td><td class="num">${tot}</td><td class="num">${valid}</td><td class="num">${ann}</td><td class="num">${ileg}</td></tr>`;
+      }).join("");
+
+      document.getElementById("report-editions-table").innerHTML = `
+        <table>
+          <thead><tr><th>Ano</th><th class="num">Prova</th><th class="num">Válidas</th><th class="num">Anul.</th><th class="num">N.Leg.</th></tr></thead>
+          <tbody>${editionRows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      const ctx = computeFilteredContext();
+      renderKPIs(ctx);
+      renderMateriasChart(ctx);
+      renderDificuldade(ctx);
+      renderAnosChart(ctx);
+      renderAssuntosTable();
+    }
+
+    initControls();
+    renderRelatorioSection();
+    renderAll();
+  </script>
+</body>
+</html>
